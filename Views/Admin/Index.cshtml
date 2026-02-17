@@ -1,0 +1,41 @@
+@{
+    ViewBag.Title = "Admin Dashboard";
+}
+
+<h2>Admin Dashboard</h2>
+
+<div class="jumbotron">
+    <h3>Welcome, Administrator!</h3>
+    <p>This page is only accessible to users in the "Administrators" role.</p>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <h4>Your Information:</h4>
+        <dl class="dl-horizontal">
+            <dt>Name:</dt>
+            <dd>@User.Identity.Name</dd>
+
+            <dt>Roles:</dt>
+            <dd>
+                @string.Join(", ", ((System.Security.Claims.ClaimsIdentity)User.Identity)
+                         .FindAll(System.Security.Claims.ClaimTypes.Role)
+                         .Select(c => c.Value))
+            </dd>
+
+            <dt>Authentication Type:</dt>
+            <dd>@User.Identity.AuthenticationType</dd>
+
+            <dt>Is Authenticated:</dt>
+            <dd>@User.Identity.IsAuthenticated</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <p>
+            @Html.ActionLink("Back to Home", "Index", "Home", null, new { @class = "btn btn-default" })
+        </p>
+    </div>
+</div>

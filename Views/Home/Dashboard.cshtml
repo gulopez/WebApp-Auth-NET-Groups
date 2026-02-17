@@ -1,0 +1,100 @@
+﻿@{
+    ViewBag.Title = "Dashboard";
+}
+
+<h2>Dashboard</h2>
+
+<div class="jumbotron">
+    <h3>Welcome to the Dashboard!</h3>
+    <p>This page is accessible to users in the "ADAppTestGroup" or "Managers" roles.</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Your Profile</h3>
+            </div>
+            <div class="panel-body">
+                <dl class="dl-horizontal">
+                    <dt>Name:</dt>
+                    <dd>@User.Identity.Name</dd>
+
+                    <dt>Roles:</dt>
+                    <dd>
+                        @string.Join(", ", ((System.Security.Claims.ClaimsIdentity)User.Identity)
+                                  .FindAll(System.Security.Claims.ClaimTypes.Role)
+                                  .Select(c => c.Value))
+                    </dd>
+
+                    <dt>Authentication Type:</dt>
+                    <dd>@User.Identity.AuthenticationType</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h3 class="panel-title">Quick Actions</h3>
+            </div>
+            <div class="panel-body">
+                <ul class="list-unstyled">
+                    @if (User.IsInRole("ADAppTestGroup"))
+                    {
+                        <li class="mb-2">
+                            @Html.ActionLink("Go to Admin Area", "Index", "Admin", null, new { @class = "btn btn-primary btn-block" })
+                        </li>
+                    }
+                    <li class="mb-2">
+                        @Html.ActionLink("View My Claims", "Claims", "Home", null, new { @class = "btn btn-info btn-block" })
+                    </li>
+                    <li class="mb-2">
+                        @Html.ActionLink("Back to Home", "Index", "Home", null, new { @class = "btn btn-default btn-block" })
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-success">
+            <div class="panel-heading">
+                <h3 class="panel-title">Access Level</h3>
+            </div>
+            <div class="panel-body">
+                <div class="alert alert-info">
+                    <strong>Your Role Permissions:</strong>
+                    <ul>
+                        @if (User.IsInRole("ADAppTestGroup"))
+                        {
+                            <li>✓ Access to Admin Area</li>
+                            <li>✓ Access to Dashboard</li>
+                        }
+                        @if (User.IsInRole("Managers"))
+                        {
+                            <li>✓ Manager Level Access</li>
+                            <li>✓ Access to Dashboard</li>
+                        }
+                        @if (User.IsInRole("Users"))
+                        {
+                            <li>✓ User Level Access</li>
+                        }
+                        @if (!User.IsInRole("ADAppTestGroup") && !User.IsInRole("Managers") && !User.IsInRole("Users"))
+                        {
+                            <li>Standard authenticated user access</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .mb-2 { margin-bottom: 10px; }
+    .list-unstyled li { margin-bottom: 5px; }
+</style>
