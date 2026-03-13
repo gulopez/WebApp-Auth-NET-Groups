@@ -13,7 +13,7 @@ jobs:
 
     env:
       # TODO: change to your .sln (relative path from repo root)
-      SOLUTION: YourSolution.sln
+      SOLUTION: WebApp-Auth-NET-Groups.sln
       CONFIGURATION: Release
       PLATFORM: "Any CPU"
 
