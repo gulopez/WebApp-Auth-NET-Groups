@@ -1,0 +1,15 @@
+name: Who Am I
+
+on:
+  workflow_dispatch:
+
+jobs:
+  who-am-i:
+    runs-on: windows-latest
+
+    steps:
+      - name: Who am I
+        shell: pwsh
+        run: |
+          whoami
+          [System.Security.Principal.WindowsIdentity]::GetCurrent().Name

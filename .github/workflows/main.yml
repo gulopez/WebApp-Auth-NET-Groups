@@ -1,5 +1,54 @@
-- name: Who am I
-  shell: pwsh
-  run: |
-    whoami
-    [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+name: Build (.NET Framework 4.8 Web)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    env:
+      # TODO: change to your .sln (relative path from repo root)
+      SOLUTION: WebApp-Auth-NET-Groups.sln
+      CONFIGURATION: Release
+      PLATFORM: "Any CPU"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Restores packages for classic .NET Framework solutions
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore "%SOLUTION%"
+
+      # Makes msbuild available (Visual Studio Build Tools)
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      # Build + create a Web Deploy package (.zip) for web projects
+      - name: Build and package web project
+        run: >
+          msbuild "%SOLUTION%"
+          /m
+          /p:Configuration="%CONFIGURATION%"
+          /p:Platform="%PLATFORM%"
+          /p:DeployOnBuild=true
+          /p:WebPublishMethod=Package
+          /p:PackageAsSingleFile=true
+          /p:SkipInvalidConfigurations=true
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-package
+          path: |
+            **\obj\**\Package\*.zip
+          if-no-files-found: warn
+
