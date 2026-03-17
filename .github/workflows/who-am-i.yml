@@ -13,3 +13,14 @@ jobs:
         run: |
           whoami
           [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+
+      - name: Check interactive session
+        shell: pwsh
+        run: |
+          $isInteractive = [Environment]::UserInteractive
+          Write-Host "UserInteractive: $isInteractive"
+          if (-not $isInteractive) {
+            Write-Host "Running in a non-interactive session"
+          } else {
+            Write-Host "Running in an interactive session"
+          }
