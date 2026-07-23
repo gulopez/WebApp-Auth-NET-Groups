@@ -265,6 +265,7 @@
     <Content Include="Views\Admin\Index.cshtml" />
     <Content Include="Views\Home\Claims.cshtml" />
     <Content Include="Views\Home\Dashboard.cshtml" />
+    <Content Include="Web.config.sample" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

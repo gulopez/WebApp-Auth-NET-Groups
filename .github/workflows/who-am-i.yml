@@ -24,3 +24,23 @@ jobs:
           } else {
             Write-Host "Running in an interactive session"
           }
+
+      - name: Whoami as impersonated user
+        shell: pwsh
+        env:
+          IMPERSONATE_USER: ${{ secrets.IMPERSONATE_USER }}
+          IMPERSONATE_PASSWORD: ${{ secrets.IMPERSONATE_PASSWORD }}
+        run: |
+          $username = $env:IMPERSONATE_USER
+          $password = ConvertTo-SecureString $env:IMPERSONATE_PASSWORD -AsPlainText -Force
+          $credential = New-Object System.Management.Automation.PSCredential($username, $password)
+
+          $result = Start-Process -FilePath "whoami" `
+            -Credential $credential `
+            -NoNewWindow `
+            -Wait `
+            -RedirectStandardOutput "$env:TEMP\whoami_output.txt" `
+            -PassThru
+
+          $output = Get-Content "$env:TEMP\whoami_output.txt"
+          Write-Host "Impersonated identity: $output"
