@@ -1,44 +1,34 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.Mvc;
-using Microsoft.Owin.Security.Cookies;
-using Microsoft.Owin.Security.OpenIdConnect;
-using Microsoft.Owin.Security;
+﻿using System.Web.Mvc;
 
 namespace WebApp_Auth_NET_Groups.Controllers
 {
+    /// <summary>
+    /// Delegates sign-in and sign-out to Azure App Service Easy Auth endpoints.
+    /// No OWIN middleware is involved; Azure handles the OpenID Connect flow.
+    /// </summary>
     public class AccountController : Controller
     {
-        public void SignIn()
+        public ActionResult SignIn()
         {
-            // Send an OpenID Connect sign-in request.
-            if (!Request.IsAuthenticated)
-            {
-                HttpContext.GetOwinContext().Authentication.Challenge(new AuthenticationProperties { RedirectUri = "/" },
-                    OpenIdConnectAuthenticationDefaults.AuthenticationType);
-            }
+            // Easy Auth catches unauthenticated requests automatically, but
+            // an explicit redirect lets views/buttons trigger login on demand.
+            string returnUrl = Request.QueryString["returnUrl"] ?? "/";
+            return Redirect("/.auth/login/aad?post_login_redirect_url=" + Server.UrlEncode(returnUrl));
         }
 
-        public void SignOut()
+        public ActionResult SignOut()
         {
             string callbackUrl = Url.Action("SignOutCallback", "Account", routeValues: null, protocol: Request.Url.Scheme);
-
-            HttpContext.GetOwinContext().Authentication.SignOut(
-                new AuthenticationProperties { RedirectUri = callbackUrl },
-                OpenIdConnectAuthenticationDefaults.AuthenticationType, CookieAuthenticationDefaults.AuthenticationType);
+            return Redirect("/.auth/logout?post_logout_redirect_uri=" + Server.UrlEncode(callbackUrl));
         }
 
         public ActionResult SignOutCallback()
         {
             if (Request.IsAuthenticated)
-            {
-                // Redirect to home page if the user is authenticated.
                 return RedirectToAction("Index", "Home");
-            }
 
             return View();
         }
     }
 }
+

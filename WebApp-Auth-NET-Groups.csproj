@@ -207,6 +207,7 @@
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Startup.cs" />
+    <Compile Include="Utils\EasyAuthHttpModule.cs" />
     <Compile Include="Utils\GroupHelper.cs" />
   </ItemGroup>
   <ItemGroup>
